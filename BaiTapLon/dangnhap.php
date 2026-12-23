@@ -11,12 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $errors = [];
-$old = [
-    'login_email' => '',
-    'reg_fullname' => '',
-    'reg_email' => ''
-];
-
+$old = ['login_email' => '', 'reg_fullname' => '', 'reg_email' => ''];
 $flash_success = $_SESSION['flash_success'] ?? '';
 unset($_SESSION['flash_success']);
 
@@ -28,17 +23,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $password = $_POST['password'] ?? '';
         $old['login_email'] = $email;
 
-        if ($email === '') {
-            $errors['login_email'] = 'Vui lòng nhập email hoặc tên đăng nhập.';
-        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $errors['login_email'] = 'Định dạng email không hợp lệ.';
-        }
+        if ($email === '') $errors['login_email'] = 'Vui lòng nhập email.';
+        elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) $errors['login_email'] = 'Email không hợp lệ.';
 
-        if ($password === '') {
-            $errors['login_password'] = 'Vui lòng nhập mật khẩu.';
-        } elseif (strlen($password) < 6) {
-            $errors['login_password'] = 'Mật khẩu phải có ít nhất 6 ký tự.';
-        }
+        if ($password === '') $errors['login_password'] = 'Vui lòng nhập mật khẩu.';
+        elseif (strlen($password) < 6) $errors['login_password'] = 'Mật khẩu tối thiểu 6 ký tự.';
 
         if (empty($errors)) {
             $_SESSION['user'] = $email;
@@ -50,37 +39,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $fullname = trim(preg_replace('/\s+/', ' ', $_POST['fullname'] ?? ''));
         $email = strtolower(trim($_POST['email'] ?? ''));
         $password = $_POST['password'] ?? '';
-        $confirm_password = $_POST['confirm_password'] ?? '';
+        $confirm = $_POST['confirm_password'] ?? '';
 
         $old['reg_fullname'] = $fullname;
         $old['reg_email'] = $email;
 
-        if ($fullname === '') {
-            $errors['reg_fullname'] = 'Vui lòng nhập họ và tên.';
-        } elseif (mb_strlen($fullname) < 2 || mb_strlen($fullname) > 50) {
-            $errors['reg_fullname'] = 'Họ và tên phải từ 2 đến 50 ký tự.';
-        }
+        if ($fullname === '') $errors['reg_fullname'] = 'Vui lòng nhập họ và tên.';
+        elseif (mb_strlen($fullname) < 2 || mb_strlen($fullname) > 50) $errors['reg_fullname'] = 'Họ tên từ 2 đến 50 ký tự.';
 
-        if ($email === '') {
-            $errors['reg_email'] = 'Vui lòng nhập email.';
-        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $errors['reg_email'] = 'Địa chỉ email không đúng định dạng.';
-        }
+        if ($email === '') $errors['reg_email'] = 'Vui lòng nhập email.';
+        elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) $errors['reg_email'] = 'Email không đúng định dạng.';
 
-        if ($password === '') {
-            $errors['reg_password'] = 'Vui lòng nhập mật khẩu.';
-        } elseif (strlen($password) < 6) {
-            $errors['reg_password'] = 'Mật khẩu phải từ 6 ký tự trở lên.';
-        }
+        if ($password === '') $errors['reg_password'] = 'Vui lòng nhập mật khẩu.';
+        elseif (strlen($password) < 6) $errors['reg_password'] = 'Mật khẩu tối thiểu 6 ký tự.';
 
-        if ($confirm_password === '') {
-            $errors['reg_confirm'] = 'Vui lòng xác nhận lại mật khẩu.';
-        } elseif ($password !== $confirm_password) {
-            $errors['reg_confirm'] = 'Mật khẩu xác nhận không khớp.';
-        }
+        if ($confirm === '') $errors['reg_confirm'] = 'Vui lòng xác nhận mật khẩu.';
+        elseif ($password !== $confirm) $errors['reg_confirm'] = 'Mật khẩu xác nhận không khớp.';
 
         if (empty($errors)) {
-            $_SESSION['flash_success'] = 'Tạo tài khoản thành công cho ' . e($fullname) . '! Bạn có thể đăng nhập ngay.';
+            $_SESSION['flash_success'] = 'Tạo tài khoản thành công cho ' . e($fullname) . '! Hãy đăng nhập.';
             header('Location: dangnhap.php?tab=login');
             exit;
         }
@@ -91,44 +68,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quizz Trắc Nghiệm Theo Chủ Đề</title>
+    <link rel="stylesheet" href="style.css">
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #f3f4f6; color: #1f2937; }
-        .navbar { background-color: #111827; color: #fff; padding: 12px 32px; display: flex; align-items: center; justify-content: space-between; }
-        .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
-        .brand-logo { background: #fff; color: #111827; width: 24px; height: 24px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-weight: 800; }
-        .nav-links { display: flex; gap: 8px; }
+        body { font-family: Arial, sans-serif; background: #f3f4f6; margin: 0; }
+        .navbar { background: #111827; color: #fff; padding: 12px 30px; display: flex; justify-content: space-between; align-items: center; }
         .nav-links a { color: #d1d5db; text-decoration: none; padding: 8px 14px; border-radius: 6px; font-size: 14px; }
-        .nav-links a:hover { background-color: #374151; color: #fff; }
-        .nav-links a.active { background-color: #fff; color: #111827; font-weight: 600; }
-        .user-badge { background-color: #1f2937; border: 1px solid #374151; padding: 6px 14px; border-radius: 20px; font-size: 13px; color: #e5e7eb; }
-        .main-wrapper { display: flex; justify-content: center; padding: 50px 16px; }
-        .auth-card { background: #fff; width: 100%; max-width: 440px; border-radius: 14px; box-shadow: 0 10px 25px rgba(0,0,0,0.06); padding: 28px 32px; }
-        .tabs { display: flex; border-bottom: 1px solid #e5e7eb; margin-bottom: 24px; }
-        .tab-btn { flex: 1; text-align: center; padding: 12px; text-decoration: none; font-size: 14px; font-weight: 500; color: #6b7280; border-bottom: 2px solid transparent; }
-        .tab-btn:hover { color: #111827; }
-        .tab-btn.active { color: #111827; font-weight: 600; border-bottom-color: #111827; }
-        .form-header { text-align: center; margin-bottom: 22px; }
-        .form-header h2 { font-size: 22px; font-weight: 700; color: #111827; margin-bottom: 6px; }
-        .form-header p { font-size: 13px; color: #6b7280; }
-        .form-group { margin-bottom: 16px; }
-        .form-group label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
-        .form-group input { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; outline: none; }
-        .form-group input:focus { border-color: #111827; }
-        .error-text { color: #dc2626; font-size: 12px; margin-top: 5px; }
-        .alert-success { background-color: #dcfce7; color: #166534; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 18px; border: 1px solid #bbf7d0; }
-        .btn-submit { width: 100%; padding: 11px; background-color: #111827; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 6px; }
-        .btn-submit:hover { background-color: #374151; }
+        .nav-links a.active { background: #fff; color: #111827; font-weight: bold; }
+        .card { background: #fff; max-width: 420px; margin: 50px auto; padding: 28px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        .tabs { display: flex; border-bottom: 1px solid #e5e7eb; margin-bottom: 20px; }
+        .tab-btn { flex: 1; text-align: center; padding: 10px; text-decoration: none; color: #6b7280; border-bottom: 2px solid transparent; }
+        .tab-btn.active { color: #111827; font-weight: bold; border-bottom-color: #111827; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px; }
+        .form-group input { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; }
+        .error { color: #dc2626; font-size: 12px; margin-top: 4px; }
+        .success { background: #dcfce7; color: #166534; padding: 10px; border-radius: 6px; font-size: 13px; margin-bottom: 15px; }
+        .btn { width: 100%; padding: 11px; background: #111827; color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
     </style>
 </head>
 <body>
     <nav class="navbar">
-        <div class="brand">
-            <span class="brand-logo">Q</span>
-            <span>QUIZZ TRẮC NGHIỆM THEO CHỦ ĐỀ</span>
-        </div>
+        <div><strong>QUIZZ TRẮC NGHIỆM THEO CHỦ ĐỀ</strong></div>
         <div class="nav-links">
             <a href="dangnhap.php" class="active">Đăng nhập</a>
             <a href="formchudebtl.php">Chọn chủ đề</a>
@@ -136,60 +97,62 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <a href="ResultForm.php">Kết quả</a>
             <a href="CrudForm.php">Quản lý CRUD</a>
         </div>
-        <div class="user-badge">
-            <?= isset($_SESSION['user']) ? 'Xin chào, ' . e($_SESSION['user']) : 'Chưa đăng nhập' ?>
-        </div>
+        <div><?= isset($_SESSION['user']) ? 'Xin chào, ' . e($_SESSION['user']) : 'Chưa đăng nhập' ?></div>
     </nav>
 
-    <div class="main-wrapper">
-        <div class="auth-card">
-            <div class="tabs">
-                <a href="dangnhap.php?tab=login" class="tab-btn <?= $active_tab === 'login' ? 'active' : '' ?>">Đăng nhập</a>
-                <a href="dangnhap.php?tab=register" class="tab-btn <?= $active_tab === 'register' ? 'active' : '' ?>">Đăng ký</a>
-            </div>
+    <div class="card">
+        <div class="tabs">
+            <a href="dangnhap.php?tab=login" class="tab-btn <?= $active_tab === 'login' ? 'active' : '' ?>">Đăng nhập</a>
+            <a href="dangnhap.php?tab=register" class="tab-btn <?= $active_tab === 'register' ? 'active' : '' ?>">Đăng ký</a>
+        </div>
 
-            <?php if ($flash_success !== ''): ?>
-                <div class="alert-success"><?= $flash_success ?></div>
-            <?php endif; ?>
+        <?php if ($flash_success !== ''): ?>
+            <div class="success"><?= $flash_success ?></div>
+        <?php endif; ?>
 
-            <?php if ($active_tab === 'login'): ?>
-                <div class="form-header">
-                    <h2>Đăng nhập</h2>
-                    <p>Luyện tập trắc nghiệm theo chủ đề.</p>
+        <?php if ($active_tab === 'login'): ?>
+            <h2 style="text-align:center;margin-bottom:15px;">Đăng nhập</h2>
+            <form method="POST" action="dangnhap.php?tab=login" novalidate>
+                <input type="hidden" name="form_type" value="login">
+                <div class="form-group">
+                    <label>Email / Tên đăng nhập</label>
+                    <input type="text" name="email" value="<?= e($old['login_email']) ?>">
+                    <?php if (!empty($errors['login_email'])): ?><div class="error"><?= e($errors['login_email']) ?></div><?php endif; ?>
                 </div>
-                <form method="POST" action="dangnhap.php?tab=login" novalidate>
-                    <input type="hidden" name="form_type" value="login">
-                    <div class="form-group">
-                        <label for="login_email">Email / Tên đăng nhập</label>
-                        <input type="text" id="login_email" name="email" placeholder="Nhập email của bạn" value="<?= e($old['login_email']) ?>">
-                        <?php if (!empty($errors['login_email'])): ?>
-                            <div class="error-text"><?= e($errors['login_email']) ?></div>
-                        <?php endif; ?>
-                    </div>
-                    <div class="form-group">
-                        <label for="login_password">Mật khẩu</label>
-                        <input type="password" id="login_password" name="password" placeholder="Nhập mật khẩu">
-                        <?php if (!empty($errors['login_password'])): ?>
-                            <div class="error-text"><?= e($errors['login_password']) ?></div>
-                        <?php endif; ?>
-                    </div>
-                    <button type="submit" class="btn-submit">Đăng nhập</button>
-                </form>
-            <?php else: ?>
-                <div class="form-header">
-                    <h2>Tạo tài khoản</h2>
-                    <p>Luyện tập trắc nghiệm theo chủ đề.</p>
+                <div class="form-group">
+                    <label>Mật khẩu</label>
+                    <input type="password" name="password">
+                    <?php if (!empty($errors['login_password'])): ?><div class="error"><?= e($errors['login_password']) ?></div><?php endif; ?>
                 </div>
-                <form method="POST" action="dangnhap.php?tab=register" novalidate>
-                    <input type="hidden" name="form_type" value="register">
-                    <div class="form-group">
-                        <label for="reg_fullname">Họ và tên</label>
-                        <input type="text" id="reg_fullname" name="fullname" placeholder="Nhập họ và tên" value="<?= e($old['reg_fullname']) ?>">
-                        <?php if (!empty($errors['reg_fullname'])): ?>
-                            <div class="error-text"><?= e($errors['reg_fullname']) ?></div>
-                        <?php endif; ?>
-                    </div>
-                    <div class="form-group">
-                        <label for="reg_email">Email / Tên đăng nhập</label>
-                        <input type="text" id="reg_email" name="email" placeholder="Nhập email của bạn" value="<?= e($old['reg_email']) ?>">
-                        <?php if (!empty($errors['reg_email'])): ?>
+                <button type="submit" class="btn">Đăng nhập</button>
+            </form>
+        <?php else: ?>
+            <h2 style="text-align:center;margin-bottom:15px;">Tạo tài khoản</h2>
+            <form method="POST" action="dangnhap.php?tab=register" novalidate>
+                <input type="hidden" name="form_type" value="register">
+                <div class="form-group">
+                    <label>Họ và tên</label>
+                    <input type="text" name="fullname" value="<?= e($old['reg_fullname']) ?>">
+                    <?php if (!empty($errors['reg_fullname'])): ?><div class="error"><?= e($errors['reg_fullname']) ?></div><?php endif; ?>
+                </div>
+                <div class="form-group">
+                    <label>Email / Tên đăng nhập</label>
+                    <input type="text" name="email" value="<?= e($old['reg_email']) ?>">
+                    <?php if (!empty($errors['reg_email'])): ?><div class="error"><?= e($errors['reg_email']) ?></div><?php endif; ?>
+                </div>
+                <div class="form-group">
+                    <label>Mật khẩu</label>
+                    <input type="password" name="password">
+                    <?php if (!empty($errors['reg_password'])): ?><div class="error"><?= e($errors['reg_password']) ?></div><?php endif; ?>
+                </div>
+                <div class="form-group">
+                    <label>Xác nhận mật khẩu</label>
+                    <input type="password" name="confirm_password">
+                    <?php if (!empty($errors['reg_confirm'])): ?><div class="error"><?= e($errors['reg_confirm']) ?></div><?php endif; ?>
+                </div>
+                <button type="submit" class="btn">Đăng ký tài khoản</button>
+            </form>
+        <?php endif; ?>
+    </div>
+</body>
+</html>
