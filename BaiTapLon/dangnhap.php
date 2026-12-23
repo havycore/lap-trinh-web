@@ -7,9 +7,9 @@ function e($str) {
 }
 
 // Xác định tab đang mở ('login' hoặc 'register')
-$active_tab = $_GET['tab'] ?? 'login';
+$active_tab = ($_GET['tab'] ?? 'login') === 'register' ? 'register' : 'login';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $active_tab = $_POST['form_type'] ?? 'login';
+    $active_tab = ($_POST['form_type'] ?? 'login') === 'register' ? 'register' : 'login';
 }
 
 // Khởi tạo biến lưu lỗi và dữ liệu cũ (sticky form)
@@ -104,7 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { background-color: #f3f4f6; color: #1f2937; }
 
-        /* Navbar đồng bộ với giao diện nhóm */
+        /* Navbar */
         .navbar {
             background-color: #111827;
             color: #fff;
@@ -127,7 +127,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         /* Tabs chuyển đổi */
         .tabs { display: flex; border-bottom: 1px solid #e5e7eb; margin-bottom: 24px; }
-        .tab-btn { flex: 1; text-align: center; padding: 12px; cursor: pointer; font-size: 14px; font-weight: 500; color: #6b7280; border-bottom: 2px solid transparent; transition: 0.2s; }
+        .tab-btn {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            color: #6b7280;
+            border-bottom: 2px solid transparent;
+            transition: 0.2s;
+        }
+        .tab-btn:hover { color: #111827; }
         .tab-btn.active { color: #111827; font-weight: 600; border-bottom-color: #111827; }
 
         .form-header { text-align: center; margin-bottom: 22px; }
@@ -144,8 +155,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         .btn-submit { width: 100%; padding: 11px; background-color: #111827; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 6px; transition: background 0.2s; }
         .btn-submit:hover { background-color: #374151; }
-
-        .hidden { display: none; }
     </style>
 </head>
 <body>
@@ -170,23 +179,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="main-wrapper">
         <div class="auth-card">
             <div class="tabs">
-                <div class="tab-btn <?= $active_tab === 'login' ? 'active' : '' ?>" onclick="switchTab('login')">Đăng nhập</div>
-                <div class="tab-btn <?= $active_tab === 'register' ? 'active' : '' ?>" onclick="switchTab('register')">Đăng ký</div>
+                <a href="dangnhap.php?tab=login" class="tab-btn <?= $active_tab === 'login' ? 'active' : '' ?>">Đăng nhập</a>
+                <a href="dangnhap.php?tab=register" class="tab-btn <?= $active_tab === 'register' ? 'active' : '' ?>">Đăng ký</a>
             </div>
 
             <?php if ($flash_success !== ''): ?>
                 <div class="alert-success"><?= $flash_success ?></div>
             <?php endif; ?>
 
-            <!-- FORM ĐĂNG NHẬP -->
-            <div id="panel-login" class="<?= $active_tab === 'login' ? '' : 'hidden' ?>">
+            <?php if ($active_tab === 'login'): ?>
+                <!-- FORM ĐĂNG NHẬP -->
                 <div class="form-header">
                     <h2>Đăng nhập</h2>
                     <p>Luyện tập trắc nghiệm theo chủ đề.</p>
                 </div>
                 <form method="POST" action="dangnhap.php?tab=login" novalidate>
                     <input type="hidden" name="form_type" value="login">
-                    
+
                     <div class="form-group">
                         <label for="login_email">Email / Tên đăng nhập</label>
                         <input type="text" id="login_email" name="email" placeholder="Nhập email của bạn" value="<?= e($old['login_email']) ?>">
@@ -205,10 +214,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     <button type="submit" class="btn-submit">Đăng nhập</button>
                 </form>
-            </div>
 
-            <!-- FORM ĐĂNG KÝ -->
-            <div id="panel-register" class="<?= $active_tab === 'register' ? '' : 'hidden' ?>">
+            <?php else: ?>
+                <!-- FORM ĐĂNG KÝ -->
                 <div class="form-header">
                     <h2>Tạo tài khoản</h2>
                     <p>Luyện tập trắc nghiệm theo chủ đề.</p>
@@ -217,4 +225,3 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <input type="hidden" name="form_type" value="register">
 
                     <div class="form-group">
-                        <label for="reg_fullname">Họ và tên</label>
