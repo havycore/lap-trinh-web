@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/index.php';
 
-$filter = in_array($_GET['f'] ?? 'all', ['all','ok','bad'], true) ? $_GET['f'] : 'all';
+$filter = in_array($_GET['f'] ?? 'all', ['all','ok','bad'], true) ? ($_GET['f'] ?? 'all') : 'all';
 $r = $_SESSION['last_result'] ?? null;
 $history = $pdo->query(
     'SELECT a.id, a.topic, a.score_pct, a.correct_q, a.total_q, a.created_at, u.full_name
