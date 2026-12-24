@@ -1,5 +1,6 @@
 <?php
-// session-03/formchude.php
+session_start();
+
 $topics = [
     ["name" => "Lập trình Web", "count" => 2],
     ["name" => "Cơ sở dữ liệu", "count" => 1],
@@ -7,6 +8,9 @@ $topics = [
     ["name" => "Cấu trúc dữ liệu", "count" => 1],
 ];
 $selectedTopic = "Mạng máy tính";
+$currentUser = isset($_SESSION['user']) 
+    ? 'Xin chào, ' . htmlspecialchars($_SESSION['user'], ENT_QUOTES, 'UTF-8') 
+    : 'Chưa đăng nhập';
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -83,7 +87,8 @@ $selectedTopic = "Mạng máy tính";
       border-radius: 6px;
       padding: 6px 12px;
       font-size: 13px;
-      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
     }
 
     .nav-btn:hover { background: rgba(255, 255, 255, 0.12); }
@@ -215,6 +220,10 @@ $selectedTopic = "Mạng máy tính";
       font-weight: 600;
       cursor: pointer;
       border: 1px solid transparent;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .btn-ghost {
@@ -250,14 +259,14 @@ $selectedTopic = "Mạng máy tính";
     </div>
 
     <nav class="nav-group">
-      <button type="button" class="nav-btn" data-nav="login">Đăng nhập</button>
-      <button type="button" class="nav-btn active" data-nav="topics">Chọn chủ đề</button>
-      <button type="button" class="nav-btn" data-nav="quiz">Làm bài</button>
-      <button type="button" class="nav-btn" data-nav="results">Kết quả</button>
-      <button type="button" class="nav-btn" data-nav="crud">Quản lý CRUD</button>
+      <a href="dangnhap.php" class="nav-btn">Đăng nhập</a>
+      <a href="chude.php" class="nav-btn active">Chọn chủ đề</a>
+      <a href="app.php" class="nav-btn">Làm bài</a>
+      <a href="ResultForm.php" class="nav-btn">Kết quả</a>
+      <a href="CrudForm.php" class="nav-btn">Quản lý CRUD</a>
     </nav>
 
-    <div class="user-pill">Xin chào, nhung@hnmu.edu.vn</div>
+    <div class="user-pill"><?= $currentUser ?></div>
   </header>
 
   <main class="page-wrap">
@@ -266,124 +275,71 @@ $selectedTopic = "Mạng máy tính";
         <h2>Chọn chủ đề &amp; cấu hình</h2>
         <p class="subtitle">Chọn chủ đề rồi bấm Bắt đầu làm bài.</p>
 
-        <div class="topics-grid">
-          <?php foreach ($topics as $t): ?>
-            <button
-              type="button"
-              class="topic-card <?= $t['name'] === $selectedTopic ? 'active' : '' ?>"
-              data-t="<?= htmlspecialchars($t['name']) ?>"
-            >
-              <div class="topic-title"><?= htmlspecialchars($t['name']) ?></div>
-              <div class="topic-count"><?= $t['count'] ?> câu</div>
-            </button>
-          <?php endforeach; ?>
-        </div>
+        <form method="GET" action="app.php" id="topicForm">
+          <input type="hidden" name="topic" id="selectedTopicInput" value="<?= htmlspecialchars($selectedTopic) ?>">
 
-        <div class="cfg-box">
-          <div class="cfg-grid">
-            <div class="field">
-              <label for="cCount">Số câu</label>
-              <select id="cCount">
-                <option value="3" selected>3 câu</option>
-                <option value="5">5 câu</option>
-                <option value="10">10 câu</option>
-              </select>
-            </div>
+          <div class="topics-grid">
+            <?php foreach ($topics as $t): ?>
+              <button
+                type="button"
+                class="topic-card <?= $t['name'] === $selectedTopic ? 'active' : '' ?>"
+                data-t="<?= htmlspecialchars($t['name']) ?>"
+              >
+                <div class="topic-title"><?= htmlspecialchars($t['name']) ?></div>
+                <div class="topic-count"><?= $t['count'] ?> câu</div>
+              </button>
+            <?php endforeach; ?>
+          </div>
 
-            <div class="field">
-              <label for="cDur">Thời gian</label>
-              <select id="cDur">
-                <option value="5">5 phút</option>
-                <option value="10">10 phút</option>
-                <option value="15" selected>15 phút</option>
-              </select>
-            </div>
+          <div class="cfg-box">
+            <div class="cfg-grid">
+              <div class="field">
+                <label for="cCount">Số câu</label>
+                <select id="cCount" name="count">
+                  <option value="3" selected>3 câu</option>
+                  <option value="5">5 câu</option>
+                  <option value="10">10 câu</option>
+                </select>
+              </div>
 
-            <div class="field">
-              <label for="cLvl">Mức độ</label>
-              <select id="cLvl">
-                <option value="Dễ">Dễ</option>
-                <option value="Trung bình" selected>Trung bình</option>
-                <option value="Khó">Khó</option>
-              </select>
+              <div class="field">
+                <label for="cDur">Thời gian</label>
+                <select id="cDur" name="duration">
+                  <option value="5">5 phút</option>
+                  <option value="10">10 phút</option>
+                  <option value="15" selected>15 phút</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="cLvl">Mức độ</label>
+                <select id="cLvl" name="level">
+                  <option value="Dễ">Dễ</option>
+                  <option value="Trung bình" selected>Trung bình</option>
+                  <option value="Khó">Khó</option>
+                </select>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="actions">
-          <button type="button" class="btn btn-ghost" id="toCrud">Quản lý câu hỏi</button>
-          <button type="button" class="btn btn-navy" id="startBtn">Bắt đầu làm bài &rarr;</button>
-        </div>
+          <div class="actions">
+            <a href="CrudForm.php" class="btn btn-ghost">Quản lý câu hỏi</a>
+            <button type="submit" class="btn btn-navy">Bắt đầu làm bài &rarr;</button>
+          </div>
+        </form>
       </div>
     </div>
   </main>
 
   <script>
-    class TopicForm {
-      constructor(app) {
-        this.app = app;
-        this.el = document.getElementById("view-topics");
-        this.bindEvents();
-      }
-
-      bindEvents() {
-        if (!this.el) return;
-        const cfg = this.app.config;
-
-        this.el.querySelectorAll(".topic-card").forEach((card) => {
-          card.addEventListener("click", () => {
-            this.el.querySelectorAll(".topic-card").forEach((c) => c.classList.remove("active"));
-            card.classList.add("active");
-            cfg.topic = card.dataset.t;
-          });
-        });
-
-        const cCount = this.el.querySelector("#cCount");
-        const cDur = this.el.querySelector("#cDur");
-        const cLvl = this.el.querySelector("#cLvl");
-        const toCrud = this.el.querySelector("#toCrud");
-        const startBtn = this.el.querySelector("#startBtn");
-
-        if (cCount) cCount.addEventListener("change", (e) => { cfg.count = Number(e.target.value); });
-        if (cDur) cDur.addEventListener("change", (e) => { cfg.duration = Number(e.target.value); });
-        if (cLvl) cLvl.addEventListener("change", (e) => { cfg.level = e.target.value; });
-
-        if (toCrud) toCrud.addEventListener("click", () => this.app.go("crud"));
-        if (startBtn) {
-          startBtn.addEventListener("click", () => {
-            cfg.count = Number(cCount.value);
-            cfg.duration = Number(cDur.value);
-            cfg.level = cLvl.value;
-            this.app.startQuiz();
-          });
-        }
-      }
-    }
-
-    const demoApp = window.app || {
-      config: { topic: "Mạng máy tính", count: 3, duration: 15, level: "Trung bình" },
-      go(view) { alert("Chuyển sang màn hình: " + view); },
-      startQuiz() {
-        alert(
-          "Bắt đầu làm bài:\n" +
-          "Chủ đề: " + this.config.topic + "\n" +
-          "Số câu: " + this.config.count + "\n" +
-          "Thời gian: " + this.config.duration + " phút\n" +
-          "Mức độ: " + this.config.level
-        );
-      }
-    };
-
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const target = btn.dataset.nav;
-        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        if (target !== "topics") demoApp.go(target);
+    const topicInput = document.getElementById("selectedTopicInput");
+    document.querySelectorAll(".topic-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        document.querySelectorAll(".topic-card").forEach((c) => c.classList.remove("active"));
+        card.classList.add("active");
+        topicInput.value = card.dataset.t;
       });
     });
-
-    new TopicForm(demoApp);
   </script>
 </body>
 </html>
