@@ -386,3 +386,87 @@ class QuizForm
         return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
     }
 }
+// --- PHẦN KHỞI TẠO & CHẠY GIAO DIỆN LÀM BÀI ---
+require_once __DIR__ . '/index.php';
+
+$cfg = $_SESSION['quiz_cfg'] ?? ['topic' => TOPICS[0], 'count' => 3, 'duration' => 15, 'level' => 'Trung bình'];
+
+// Lấy câu hỏi từ CSDL và đổi tên cột cho khớp với QuizForm
+$stmt = $pdo->prepare('SELECT id, topic, question_text AS q, opt_a AS a, opt_b AS b, opt_c AS c, opt_d AS d, correct_ans AS answer, note FROM questions WHERE topic = ?');
+$stmt->execute([$cfg['topic']]);
+$questions = $stmt->fetchAll();
+
+// Nếu bấm "Bắt đầu làm bài" từ TopicForm sang thì reset phiên làm bài cũ
+if (!isset($_SESSION['active_quiz'])) {
+    unset($_SESSION['quiz_form']);
+    $_SESSION['active_quiz'] = true;
+}
+
+$quiz = new QuizForm($questions, $cfg);
+
+// Tự động bắt đầu bài thi khi mới vào từ trang chọn chủ đề
+if (!$quiz->isStarted() && $_SERVER['REQUEST_METHOD'] !== 'POST') {
+    $quiz->start();
+}
+
+$quiz->handleRequest();
+
+// Nếu vừa nộp bài xong -> lưu kết quả vào MySQL và chuyển sang trang ResultForm.php
+$res = $quiz->getResult();
+if ($res !== null) {
+    $u = current_user();
+    $userId = $u ? (int)$u['id'] : null;
+
+    $ins = $pdo->prepare('INSERT INTO quiz_attempts (user_id, topic, score_pct, correct_q, total_q) VALUES (?, ?, ?, ?, ?)');
+    $ins->execute([$userId, $cfg['topic'], $res['pct'], $res['correct'], $res['total']]);
+    $attemptId = (int)$pdo->lastInsertId();
+
+    $formattedDetails = [];
+    foreach ($res['details'] as $d) {
+        $formattedDetails[] = [
+            'ok'            => $d['ok'],
+            'question_text' => $d['q'] ?? '',
+            'picked'        => $d['pick'] ?? '',
+            'correct_ans'   => $d['answer'] ?? '',
+            'note'          => $d['note'] ?? ''
+        ];
+    }
+
+    $_SESSION['last_result'] = [
+        'attemptId' => $attemptId,
+        'pct'       => $res['pct'],
+        'correct'   => $res['correct'],
+        'wrong'     => $res['wrong'],
+        'total'     => $res['total'],
+        'details'   => $formattedDetails
+    ];
+
+    unset($_SESSION['quiz_form'], $_SESSION['active_quiz']);
+    header('Location: ResultForm.php');
+    exit;
+}
+
+render_top('quiz');
+echo '<section class="view active">';
+$quiz->render();
+echo '</section>';
+?>
+<script>
+// Đếm ngược đồng hồ thời gian làm bài trên giao diện
+const clk = document.getElementById('clock');
+if (clk) {
+    let sec = parseInt(clk.dataset.sec || '0', 10);
+    const timer = setInterval(() => {
+        if (sec <= 0) {
+            clearInterval(timer);
+            document.getElementById('quizForm')?.submit();
+            return;
+        }
+        sec--;
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        clk.textContent = `${m}:${s}`;
+    }, 1000);
+}
+</script>
+<?php render_end(); ?>
