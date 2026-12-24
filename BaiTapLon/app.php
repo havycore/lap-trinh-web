@@ -1,108 +1,54 @@
-
 <?php
-require_once __DIR__ . '/security.php';
-
-// Khởi tạo ngân hàng câu hỏi trong session
-if (!isset($_SESSION['questions'])) {
-    $_SESSION['questions'] = [
-        [
-            'id' => 1,
-            'topic' => 'Lập trình Web',
-            'q' => 'Biến siêu toàn cục nào lưu dữ liệu gửi lên bằng POST trong PHP?',
-            'a' => '$_GET',
-            'b' => '$_POST',
-            'c' => '$_FILES',
-            'd' => '$_COOKIE',
-            'ans' => 'B',
-            'note' => '$_POST nhận dữ liệu gửi qua body.'
-        ],
-        [
-            'id' => 2,
-            'topic' => 'Lập trình Web',
-            'q' => 'Hàm nào khởi tạo session trong PHP?',
-            'a' => 'session_start()',
-            'b' => 'init_session()',
-            'c' => 'start_sess()',
-            'd' => 'php_session()',
-            'ans' => 'A',
-            'note' => 'Gọi session_start() trước khi dùng $_SESSION.'
-        ],
-        [
-            'id' => 3,
-            'topic' => 'Cơ sở dữ liệu',
-            'q' => 'Câu lệnh SQL nào dùng để truy vấn dữ liệu?',
-            'a' => 'INSERT',
-            'b' => 'UPDATE',
-            'c' => 'SELECT',
-            'd' => 'DELETE',
-            'ans' => 'C',
-            'note' => 'SELECT dùng để đọc dữ liệu.'
-        ],
-        [
-            'id' => 4,
-            'topic' => 'Mạng máy tính',
-            'q' => 'Giao thức tầng Transport có kiểm soát kết nối?',
-            'a' => 'UDP',
-            'b' => 'TCP',
-            'c' => 'IP',
-            'd' => 'ARP',
-            'ans' => 'B',
-            'note' => 'TCP truyền tin cậy, có xác nhận.'
-        ],
-        [
-            'id' => 5,
-            'topic' => 'Cấu trúc dữ liệu',
-            'q' => 'Cấu trúc nào hoạt động theo LIFO?',
-            'a' => 'Queue',
-            'b' => 'Tree',
-            'c' => 'Stack',
-            'd' => 'Graph',
-            'ans' => 'C',
-            'note' => 'Stack vào sau ra trước (LIFO).'
-        ]
-    ];
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
 }
 
-$flash = getFlash();
-?>
+$DB_HOST = '127.0.0.1';
+$DB_PORT = '8889'; // Đổi thành 3306 nếu MAMP MySQL của bạn dùng 3306
+$DB_NAME = 'quizz_btl';
+$DB_USER = 'root';
+$DB_PASS = 'root';
 
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quản lý trắc nghiệm</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
+try {
+    $pdo = new PDO(
+        "mysql:host={$DB_HOST};port={$DB_PORT};dbname={$DB_NAME};charset=utf8mb4",
+        $DB_USER,
+        $DB_PASS,
+        [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        ]
+    );
+} catch (PDOException $e) {
+    die('Lỗi kết nối CSDL: ' . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8'));
+}
 
-<div class="wrap">
-    <div class="card">
-        <h1>Hệ thống trắc nghiệm theo chủ đề</h1>
+const TOPICS = ['Lập trình Web', 'Cơ sở dữ liệu', 'Mạng máy tính', 'Cấu trúc dữ liệu'];
 
-        <?php if ($flash): ?>
-            <p>
-                <?= e($flash['message']) ?>
-            </p>
-        <?php endif; ?>
+function e(?string $v): string {
+    return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
+}
 
-        <p>Chào mừng bạn đến với hệ thống luyện tập trắc nghiệm.</p>
+function is_valid_hnmu_email(string $email): bool {
+    return filter_var($email, FILTER_VALIDATE_EMAIL)
+        && preg_match('/^[a-z0-9._%+-]+@hnmu\.edu\.vn$/i', trim($email)) === 1;
+}
 
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <a href="crud.php" class="btn btn-navy">
-                Quản lý câu hỏi
-            </a>
+function current_user(): ?array {
+    $u = $_SESSION['user'] ?? null;
+    if (!is_array($u)) {
+        unset($_SESSION['user']);
+        return null;
+    }
+    return $u;
+}
 
-            <a href="chude.php" class="btn btn-ghost">
-                Chọn chủ đề
-            </a>
+function set_flash(string $type, string $msg): void {
+    $_SESSION['flash'] = ['type' => $type, 'msg' => $msg];
+}
 
-            <a href="dangnhap.php" class="btn btn-ghost">
-                Đăng nhập
-            </a>
-        </div>
-    </div>
-</div>
-
-</body>
-</html>
+function pull_flash(): ?array {
+    $f = $_SESSION['flash'] ?? null;
+    unset($_SESSION['flash']);
+    return $f;
+}
