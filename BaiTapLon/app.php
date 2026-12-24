@@ -4,10 +4,10 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 $DB_HOST = '127.0.0.1';
-$DB_PORT = '8889'; // Đổi thành 3306 nếu MAMP MySQL của bạn dùng 3306
+$DB_PORT = '3307'; // Đổi thành 3306 nếu MAMP MySQL của bạn dùng 3306
 $DB_NAME = 'quizz_btl';
 $DB_USER = 'root';
-$DB_PASS = 'root';
+$DB_PASS = '';
 
 try {
     $pdo = new PDO(
